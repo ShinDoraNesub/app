@@ -1,28 +1,71 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Eye, Calendar } from 'lucide-react';
+import { Eye, Calendar, ThumbsUp, Clock } from 'lucide-react';
 import VideoCard from '../components/VideoCard';
 import { mockVideos } from '../mock';
 import { useLanguage } from '../context/LanguageContext';
 import { Card, CardContent } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { toast } from '../hooks/use-toast';
+import { addToHistory, addToWatchLater, removeFromWatchLater, isInWatchLater, toggleLike, isLiked } from '../utils/localStorage';
 
 const WatchPage = () => {
   const { videoId } = useParams();
   const { t } = useLanguage();
   const [video, setVideo] = useState(null);
   const [relatedVideos, setRelatedVideos] = useState([]);
+  const [liked, setLiked] = useState(false);
+  const [inWatchLater, setInWatchLater] = useState(false);
 
   useEffect(() => {
     const foundVideo = mockVideos.find(v => v.id === videoId);
     setVideo(foundVideo);
     
     if (foundVideo) {
+      // Add to watch history
+      addToHistory(foundVideo);
+      
+      // Check if liked or in watch later
+      setLiked(isLiked(videoId));
+      setInWatchLater(isInWatchLater(videoId));
+      
       const related = mockVideos
         .filter(v => v.category === foundVideo.category && v.id !== videoId)
         .slice(0, 8);
       setRelatedVideos(related);
     }
   }, [videoId]);
+
+  const handleLike = () => {
+    if (video) {
+      const newLikedState = toggleLike(video);
+      setLiked(newLikedState);
+      toast({
+        title: newLikedState ? 'Added to liked videos' : 'Removed from liked videos',
+        description: newLikedState ? 'Video added to your liked videos' : 'Video removed from your liked videos',
+      });
+    }
+  };
+
+  const handleWatchLater = () => {
+    if (video) {
+      if (inWatchLater) {
+        removeFromWatchLater(videoId);
+        setInWatchLater(false);
+        toast({
+          title: 'Removed from Watch Later',
+          description: 'Video removed from your watch later list',
+        });
+      } else {
+        addToWatchLater(video);
+        setInWatchLater(true);
+        toast({
+          title: 'Added to Watch Later',
+          description: 'Video added to your watch later list',
+        });
+      }
+    }
+  };
 
   if (!video) {
     return (
@@ -61,14 +104,37 @@ const WatchPage = () => {
             {video.title}
           </h1>
 
-          <div className="flex items-center gap-6 text-sm text-gray-600 dark:text-gray-400">
-            <div className="flex items-center gap-2">
-              <Eye className="w-5 h-5" />
-              <span>{video.views} {t.views || 'views'}</span>
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-6 text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex items-center gap-2">
+                <Eye className="w-5 h-5" />
+                <span>{video.views} {t.views || 'views'}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar className="w-5 h-5" />
+                <span>{new Date(video.uploadDate).toLocaleDateString()}</span>
+              </div>
             </div>
+
             <div className="flex items-center gap-2">
-              <Calendar className="w-5 h-5" />
-              <span>{new Date(video.uploadDate).toLocaleDateString()}</span>
+              <Button
+                variant={liked ? "default" : "outline"}
+                size="sm"
+                onClick={handleLike}
+                className="flex items-center gap-2"
+              >
+                <ThumbsUp className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
+                {liked ? 'Liked' : 'Like'}
+              </Button>
+              <Button
+                variant={inWatchLater ? "default" : "outline"}
+                size="sm"
+                onClick={handleWatchLater}
+                className="flex items-center gap-2"
+              >
+                <Clock className="w-4 h-4" />
+                {inWatchLater ? 'Saved' : 'Watch Later'}
+              </Button>
             </div>
           </div>
 
