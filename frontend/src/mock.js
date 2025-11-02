@@ -83,6 +83,14 @@ export const mockVideos = [
   }
 ];
 
+export const mockMainMenu = [
+  { id: 'home', name: 'Home', icon: 'Home', path: '/' },
+  { id: 'trending', name: 'Trending', icon: 'TrendingUp', path: '/trending' },
+  { id: 'history', name: 'History', icon: 'History', path: '/history' },
+  { id: 'watchlater', name: 'Watch Later', icon: 'Clock', path: '/watch-later' },
+  { id: 'liked', name: 'Liked Videos', icon: 'ThumbsUp', path: '/liked' }
+];
+
 export const mockCategories = [
   { id: 'all', name: 'All', icon: 'Home' },
   { id: 'gaming', name: 'Gaming', icon: 'Gamepad2' },
